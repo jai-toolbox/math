@@ -3,6 +3,7 @@
 
 #load "noise/perlin.jai";
 #load "noise/simplex.jai";
+#load "color.jai";
 #load "axis_aligned_bounding_box.jai";
 #load "triangle.jai";
 #load "triangle_bounding_volume_hierarchy.jai";
@@ -26,6 +27,13 @@ Plane :: struct {
 }
 
 linear_interpolate :: lerp;
+
+// Signed angle in radians from X2 to a nonzero direction, in [-PI, PI].
+// Positive is counterclockwise in Cartesian coordinates (+Y up).
+// The zero vector has no defined direction; normalization is unnecessary.
+signed_angle_from_x_axis :: inline (direction: Vector2) -> float {
+    return atan2(direction.y, direction.x);
+}
 
 /*
 Unnormalized Gaussian with value 1 at zero: e^(-x^2*squared_input_scale).
@@ -63,6 +71,10 @@ black_body_radiation_color :: (temperature_kelvin: float32) -> Vector3 {
         else channel.* = pow((encoded + 0.055) / 1.055, 2.4);
     }
     return color;
+}
+
+has_any_flags :: inline (query: T, flags: $T) -> bool {
+    return (flags & query) != 0;
 }
 
 /*
@@ -303,9 +315,18 @@ X3 :: Vector3.{1, 0, 0};
 Y3 :: Vector3.{0, 1, 0};
 Z3 :: Vector3.{0, 0, 1};
 
-project :: inline (vector_to_project: Vector3, onto_direction: Vector3) -> float {
-    assert(onto_direction.x != 0 || onto_direction.y != 0 || onto_direction.z != 0, "Projection direction must be nonzero");
-    return dot(vector_to_project, normalize(onto_direction));
+project :: inline (vector: Vector3, $$axis: Vector3) -> float {
+    #if is_constant(axis) {
+        #if #run (axis == .{1, 0, 0}) return vector.x;
+        #if #run (axis == .{0, 1, 0}) return vector.y;
+        #if #run (axis == .{0, 0, 1}) return vector.z;
+        #if #run (axis == .{-1, 0, 0}) return -vector.x;
+        #if #run (axis == .{0, -1, 0}) return -vector.y;
+        #if #run (axis == .{0, 0, -1}) return -vector.z;
+    }
+
+    assert(axis != .{0, 0, 0}, "Projection direction must be nonzero");
+    return dot(vector, normalize(axis));
 }
 
 project_onto_line :: inline (vector_to_project: Vector3, line_direction: Vector3) -> Vector3 {
