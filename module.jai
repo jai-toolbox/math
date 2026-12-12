@@ -4,6 +4,7 @@
 #load "noise/perlin.jai";
 #load "noise/simplex.jai";
 #load "color.jai";
+#load "lighting.jai";
 #load "axis_aligned_bounding_box.jai";
 #load "triangle.jai";
 #load "triangle_bounding_volume_hierarchy.jai";
@@ -148,7 +149,7 @@ Cubic interpolation over [0, 1] with smooth endpoints. It maps 0 to 0 and
 starts and finishes without an abrupt change in slope.
 Input is clamped to [0, 1].
 */
-smoothstep :: (t: float32) -> float32 {
+smooth_step :: (t: float32) -> float32 {
     t = clamp(t, 0.0, 1.0);
     return t * t * (3.0 - 2.0 * t);
 }
