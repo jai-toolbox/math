@@ -542,6 +542,14 @@ cos_of_angle_between :: (a: Vector3, b: Vector3) -> float {
 }
 
 /*
+dot(a, b) := ||a|| ||b|| cos(theta), thus the equation follows...
+*/
+going_same_direction :: (a : Vector3, b : Vector3) -> bool {
+    // should we use an epsilon here?
+    return dot(a, b) > 0;
+}
+
+/*
 Shortest rotation taking from's direction onto to's direction. Input lengths
 need not match; both vectors must be finite and nonzero. Opposite directions
 have no unique rotation axis, so choose a deterministic perpendicular one.
